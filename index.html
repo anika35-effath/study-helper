@@ -3,15 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7fb">
-  <title>Studyflow — Your study space</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#FAF9F5">
+  <meta name="description" content="A private workspace for your courses, daily study plan, notes, focus sessions, and study materials.">
+  <meta name="application-name" content="Study Helper">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Study Helper — Your study space</title>
+  <link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" data-view="dashboard" aria-label="Studyflow home">
-        <span class="brand-mark">s</span><span>studyflow<span class="brand-period">.</span></span>
+      <a class="brand" href="#" data-view="dashboard" aria-label="Study Helper home">
+        <img class="brand-logo" src="icon.svg" alt="">
+        <span class="brand-copy"><strong id="brand-title">Study Helper</strong><small id="brand-tag"></small></span>
       </a>
       <div class="workspace-label">YOUR WORKSPACE</div>
       <button class="profile-switcher" id="profile-switcher" type="button" aria-label="Switch workspace">
@@ -22,6 +31,7 @@
       <nav class="main-nav" aria-label="Main navigation">
         <button class="nav-link active" type="button" data-view="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
         <button class="nav-link" type="button" data-view="courses"><span class="nav-icon">▤</span>My courses <span class="nav-count" id="course-count">0</span></button>
+        <button class="nav-link" type="button" data-view="focus"><span class="nav-icon">◷</span>Focus timer</button>
         <button class="nav-link" type="button" data-view="notes"><span class="nav-icon">▧</span>Sticky notes</button>
         <div class="nav-divider"></div>
         <button class="nav-link" type="button" data-view="settings"><span class="nav-icon">⚙</span>Settings & backup</button>
@@ -29,22 +39,37 @@
       <div class="sidebar-bottom">
         <div class="sidebar-quote"><span class="quote-spark">✳</span><p>Small steps every day add up to big progress.</p></div>
         <button class="theme-toggle" id="theme-toggle" type="button"><span id="theme-icon">☾</span><span id="theme-label">Dark mode</span><span class="toggle-track"><i></i></span></button>
-        <div class="sidebar-credit">A little progress is still progress.</div>
+        <div class="sidebar-attribution">
+          <div class="sidebar-credit">Designed and Deployed by <strong>Effath Afifah Anika</strong></div>
+          <div class="sidebar-contact"><span>Contact &amp; feedback</span><a id="contact-email" href="mailto:your-email@example.com">your-email@example.com</a><button type="button" id="copy-email" class="text-button">Copy email</button></div>
+        </div>
       </div>
     </aside>
 
     <main class="main-area">
       <header class="topbar">
         <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Open menu">☰</button>
-        <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="breadcrumb-current">Dashboard</strong></div>
-        <div class="topbar-actions"><span class="today-label" id="today-label"></span><button class="icon-button" id="top-theme" type="button" aria-label="Toggle theme">☼</button><button class="top-avatar" id="top-avatar" type="button" aria-label="Edit profile">S</button></div>
+        <div class="breadcrumbs"><a class="header-brand" href="#" data-view="dashboard" aria-label="Study Helper home"><img src="icon.svg" alt=""><span id="header-brand-title">Study Helper</span></a><b>/</b><strong id="breadcrumb-current">Dashboard</strong></div>
+        <div class="topbar-actions"><div class="clock-block"><time class="live-clock" id="live-clock"></time><span class="today-label" id="today-label"></span></div><button class="clock-format" id="clock-format" type="button" aria-label="Switch to 24-hour time">12h</button><button class="icon-button install-button" id="install-button" type="button" hidden>Install app</button><button class="icon-button" id="top-theme" type="button" aria-label="Toggle dark mode">☾</button><button class="top-avatar" id="top-avatar" type="button" aria-label="Edit profile">S</button></div>
       </header>
+      <div class="note-widget-row">
+        <aside class="floating-note" id="floating-note" aria-label="Rotating study notes">
+          <div class="floating-note-head"><span class="floating-kicker">A NOTE TO KEEP CLOSE</span><button type="button" class="floating-control minimize-note" data-note-widget="minimize" aria-label="Minimize note">−</button></div>
+          <div class="floating-note-body" id="floating-note-body"><div class="floating-note-source" id="floating-note-source"></div><div class="floating-note-content" id="floating-note-content">Your saved notes will appear here.</div></div>
+          <div class="floating-note-controls"><button type="button" class="floating-control" data-note-widget="pause">Pause</button><button type="button" class="floating-control" data-note-widget="next">Next note</button><button type="button" class="floating-control pin-control" data-note-widget="pin">Pin</button></div>
+        </aside>
+      </div>
       <div class="page-content" id="page-content"></div>
     </main>
   </div>
   <div class="sidebar-scrim" id="sidebar-scrim"></div>
   <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true"><section class="modal-card" id="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"></section></div>
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
-  <script src="app.js"></script>
+  <script src="app.js?v=18"></script>
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch((error) => console.error("Service worker registration failed.", error)));
+    }
+  </script>
 </body>
 </html>

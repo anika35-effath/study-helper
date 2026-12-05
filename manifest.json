@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Study Helper — Academic Study Tracker",
+  "short_name": "Study Helper",
+  "description": "A private workspace for courses, daily study plans, notes, focus sessions, and study materials.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF9F5",
+  "theme_color": "#7C9A7E",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

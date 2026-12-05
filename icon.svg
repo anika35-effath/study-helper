@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="48" fill="#F5F4EE"/>
+  <circle cx="96" cy="93" r="79" fill="#7C9A7E"/>
+  <circle cx="96" cy="93" r="68" fill="#FAF9F5" stroke="#557558" stroke-width="3" stroke-dasharray="2 7"/>
+  <rect x="83" y="52" width="54" height="42" rx="4" fill="#F5F4EE" stroke="#557558" stroke-width="4"/>
+  <path d="M92 65h26M92 74h19M92 83h23" fill="none" stroke="#88A68A" stroke-linecap="round" stroke-width="3"/>
+  <path d="m49 63 15-10 17 10-17 9-15-9Z" fill="#88A68A" stroke="#557558" stroke-linejoin="round" stroke-width="3"/>
+  <path d="M64 71v6m0 0c-4 3-8 3-12 0" fill="none" stroke="#557558" stroke-linecap="round" stroke-width="2.5"/>
+  <circle cx="64" cy="82" r="12" fill="#FAF9F5" stroke="#557558" stroke-width="3"/>
+  <path d="M59 83h.2m9 0h.2m-7 5c2 2 4 2 6 0" fill="none" stroke="#557558" stroke-linecap="round" stroke-width="2"/>
+  <path d="M53 98c3-4 7-6 11-6s9 2 12 6l4 29H49l4-29Z" fill="#88A68A" stroke="#557558" stroke-linejoin="round" stroke-width="3"/>
+  <path d="M74 98c8-1 10-15 18-21m-1 0 10-3m-10 3 6 6M53 101l-9 13m33-13 6 13m-29 0-2 17m19-17 3 17" fill="none" stroke="#557558" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/>
+  <path d="M52 136h25" stroke="#557558" stroke-linecap="round" stroke-width="2"/>
+  <circle cx="42" cy="44" r="2" fill="#557558"/>
+  <circle cx="150" cy="45" r="2" fill="#557558"/>
+  <text x="96" y="156" fill="#557558" font-family="sans-serif" font-size="9" font-weight="700" letter-spacing="1.2" text-anchor="middle">STUDY HELPER</text>
+</svg>

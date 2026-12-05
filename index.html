@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>Studyflow — Your study space</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-view="dashboard" aria-label="Studyflow home">
+        <span class="brand-mark">s</span><span>studyflow<span class="brand-period">.</span></span>
+      </a>
+      <div class="workspace-label">YOUR WORKSPACE</div>
+      <button class="profile-switcher" id="profile-switcher" type="button" aria-label="Switch workspace">
+        <span class="avatar" id="profile-avatar">S</span>
+        <span class="profile-summary"><strong id="profile-name">Student</strong><small id="profile-term">Your semester</small></span>
+        <span class="chevron">⌄</span>
+      </button>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" type="button" data-view="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
+        <button class="nav-link" type="button" data-view="courses"><span class="nav-icon">▤</span>My courses <span class="nav-count" id="course-count">0</span></button>
+        <button class="nav-link" type="button" data-view="notes"><span class="nav-icon">▧</span>Sticky notes</button>
+        <div class="nav-divider"></div>
+        <button class="nav-link" type="button" data-view="settings"><span class="nav-icon">⚙</span>Settings & backup</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-quote"><span class="quote-spark">✳</span><p>Small steps every day add up to big progress.</p></div>
+        <button class="theme-toggle" id="theme-toggle" type="button"><span id="theme-icon">☾</span><span id="theme-label">Dark mode</span><span class="toggle-track"><i></i></span></button>
+        <div class="sidebar-credit">A little progress is still progress.</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Open menu">☰</button>
+        <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="breadcrumb-current">Dashboard</strong></div>
+        <div class="topbar-actions"><span class="today-label" id="today-label"></span><button class="icon-button" id="top-theme" type="button" aria-label="Toggle theme">☼</button><button class="top-avatar" id="top-avatar" type="button" aria-label="Edit profile">S</button></div>
+      </header>
+      <div class="page-content" id="page-content"></div>
+    </main>
+  </div>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true"><section class="modal-card" id="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"></section></div>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

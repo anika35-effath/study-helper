@@ -1,7 +1,7 @@
 "use strict";
 
-const CACHE_NAME = "study-helper-shell-v18";
-const APP_SHELL = ["./", "./index.html", "./style.css?v=18", "./app.js?v=18", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "study-helper-shell-v25";
+const APP_SHELL = ["./", "./index.html", "./style.css?v=24", "./app.js?v=25", "./manifest.json", "./icon.svg", "./assets/study-girl.jpeg"];
 
 self.addEventListener("install", (event) => {
   const requests = APP_SHELL.map((asset) => new Request(asset, { cache: "reload" }));

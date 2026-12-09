@@ -4,6 +4,7 @@
 
   const STORAGE_KEY = "kronodeck:data:v2";
   const LEGACY_STORAGE_KEY = "studyflow:data:v1";
+  const INSTALL_DISMISSED_KEY = "study-helper:install-banner-dismissed";
   const DB_NAME = "studyflow-materials";
   const DB_VERSION = 1;
   const COURSE_COLORS = ["#7C9A7E", "#A7B895", "#D59A72", "#C87975", "#7396A0", "#8C83A8"];
@@ -30,6 +31,7 @@
   let pdfObjectUrl = null;
   let dbPromise;
   let deferredInstallPrompt = null;
+  let installBannerTimer = 0;
   let timerInterval = null;
   let timerSeconds = (state.focusDuration || 25) * 60;
   let timerRunning = false;
@@ -128,6 +130,61 @@
       console.error("Could not save Study Helper data.", error);
     }
     updateShell();
+  }
+
+  function isAppInstalled() {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  }
+
+  function syncInstallControls() {
+    const installed = isAppInstalled();
+    const available = Boolean(deferredInstallPrompt) && !installed;
+    const installButton = $("#install-button");
+    const settingsInstall = $("#settings-install");
+    if (installButton) installButton.hidden = !available;
+    if (settingsInstall) settingsInstall.hidden = !available;
+    document.querySelectorAll(".settings-install-option").forEach((button) => { button.disabled = !available; });
+    document.querySelectorAll(".settings-install-status").forEach((status) => {
+      status.textContent = available
+        ? "Ready to install on this device."
+        : installed
+          ? "Study Helper is already installed on this device."
+          : "Use a supported browser over HTTPS or localhost to enable installation.";
+    });
+  }
+
+  function showInstallBanner() {
+    if (!deferredInstallPrompt || isAppInstalled()) return;
+    try {
+      if (localStorage.getItem(INSTALL_DISMISSED_KEY) === "1") return;
+    } catch (error) {
+      console.error("Could not read the install banner preference.", error);
+    }
+    const banner = $("#install-prompt-banner");
+    if (!banner) return;
+    window.clearTimeout(installBannerTimer);
+    banner.hidden = false;
+    banner.classList.remove("is-closing");
+    requestAnimationFrame(() => banner.classList.add("is-visible"));
+  }
+
+  function hideInstallBanner(rememberDismissal = false) {
+    const banner = $("#install-prompt-banner");
+    if (!banner || banner.hidden) return;
+    if (rememberDismissal) {
+      try {
+        localStorage.setItem(INSTALL_DISMISSED_KEY, "1");
+      } catch (error) {
+        console.error("Could not save the install banner preference.", error);
+      }
+    }
+    banner.classList.remove("is-visible");
+    banner.classList.add("is-closing");
+    window.clearTimeout(installBannerTimer);
+    installBannerTimer = window.setTimeout(() => {
+      banner.hidden = true;
+      banner.classList.remove("is-closing");
+    }, 220);
   }
 
   function activeProfile() {
@@ -319,8 +376,7 @@
     $("#clock-format").textContent = state.clock24 ? "24h" : "12h";
     $("#clock-format").setAttribute("aria-label", `Switch to ${state.clock24 ? "12" : "24"}-hour time`);
     $("#clock-format").setAttribute("title", state.clock24 ? "Switch to 12-hour clock" : "Switch to 24-hour clock");
-    const installButton = $("#install-button");
-    if (installButton) installButton.hidden = !deferredInstallPrompt;
+    syncInstallControls();
     renderEmbeddedNote();
     document.querySelectorAll(".nav-link, .mobile-nav-link").forEach((link) => link.classList.toggle("active", link.dataset.view === currentView || (currentView === "course-detail" && link.dataset.view === "courses")));
   }
@@ -986,13 +1042,15 @@
     const profile = activeProfile();
     const backupDate = state.lastBackupAt ? new Date(state.lastBackupAt) : null;
     const backupStatus = backupDate && !Number.isNaN(backupDate.getTime()) ? `Last exported ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(backupDate)}.` : "No valid JSON backup timestamp is recorded yet.";
-    page.innerHTML = `<div class="page-heading"><div><div class="eyebrow">YOUR STUDY HELPER</div><h1>Settings & backup</h1><p>Personalize your workspace and keep a copy of your data.</p></div><button class="primary-btn" id="settings-install" type="button" data-action="install-app" ${deferredInstallPrompt ? "" : "hidden"}>↓ &nbsp;Install app</button></div>
+    const installAvailable = Boolean(deferredInstallPrompt) && !isAppInstalled();
+    const installStatus = installAvailable ? "Ready to install on this device." : isAppInstalled() ? "Study Helper is already installed on this device." : "Use a supported browser over HTTPS or localhost to enable installation.";
+    page.innerHTML = `<div class="page-heading"><div><div class="eyebrow">YOUR STUDY HELPER</div><h1>Settings & backup</h1><p>Personalize your workspace and keep a copy of your data.</p></div><button class="primary-btn" id="settings-install" type="button" data-action="install-app" ${installAvailable ? "" : "hidden"}>↓ &nbsp;Install app</button></div>
       <section class="settings-grid"><article class="setting-card"><h2>Student profile</h2><p>Make this workspace yours. Your name and academic term appear across your dashboard.</p><button class="secondary-btn" type="button" data-action="edit-profile">Edit profile</button><div class="quiet-state" style="margin-top:15px"><strong>${escapeHtml(profile.name)}</strong><br>${escapeHtml(profile.term)}</div></article>
       <article class="setting-card"><h2>Workspace profiles</h2><p>Keep separate progress for different semesters, classes, or students using this browser.</p><div class="setting-actions"><button class="secondary-btn" type="button" data-action="switch-profile">Switch profile</button><button class="primary-btn" type="button" data-action="new-profile">＋ New profile</button></div><div class="quiet-state" style="margin-top:15px">${state.profiles.length} workspace${state.profiles.length === 1 ? "" : "s"} on this device</div></article>
       <article class="setting-card"><h2>Workspace tag</h2><p>Add an optional label beside Study Helper, such as a semester or study goal.</p><div class="quiet-state" style="margin-bottom:12px">Current tag: <strong>${escapeHtml(state.workspaceTitle || "None")}</strong></div><button class="secondary-btn" type="button" data-action="edit-workspace-title">Edit workspace tag</button></article>
       <article class="setting-card"><h2>Export your data</h2><p>Download a JSON backup of profiles, courses, daily plans, notes, focus totals, progress, settings, and saved study files.</p><div class="quiet-state backup-status">${escapeHtml(backupStatus)}</div><button class="primary-btn" type="button" data-action="export-data">↓ &nbsp;Export backup</button></article>
       <article class="setting-card"><h2>Import a backup</h2><p>Restore your data from a JSON backup. This replaces profiles currently saved in this browser.</p><button class="secondary-btn" type="button" data-action="import-data">↑ &nbsp;Choose backup file</button><input id="import-input" type="file" accept="application/json,.json" hidden></article>
-      <article class="setting-card"><h2>Install &amp; use offline</h2><p>Study Helper can be installed from a secure origin (HTTPS or localhost). Its app shell is cached for offline use. Browser file:// mode works locally but cannot install a service worker.</p><div class="setting-actions"><button class="secondary-btn" type="button" data-action="install-app" ${deferredInstallPrompt ? "" : "disabled"}>↓ &nbsp;Install app</button><span class="field-help">${deferredInstallPrompt ? "Ready to install on this device." : "Use VS Code Live Server to enable install and offline support."}</span></div></article>
+      <article class="setting-card"><h2>Install &amp; use offline</h2><p>Study Helper can be installed from a secure origin (HTTPS or localhost). Its app shell is cached for offline use. Browser file:// mode works locally but cannot install a service worker.</p><div class="setting-actions"><button class="secondary-btn settings-install-option" type="button" data-action="install-app" ${installAvailable ? "" : "disabled"}>↓ &nbsp;Install app</button><span class="field-help settings-install-status">${installStatus}</span></div></article>
       <article class="setting-card"><h2>Your privacy</h2><p>Your information stays in this browser's local storage and IndexedDB. This app has no account server or external database. Export a backup before clearing site data or changing devices.</p><div class="quiet-state">For local preview: open this folder in VS Code, install the Live Server extension if needed, then choose <strong>Open with Live Server</strong>.</div></article>
       <article class="setting-card about-card"><h2>About &amp; feedback</h2><p>Study Helper is built as a calm, private study workspace.</p><div class="quiet-state about-credit-box"><div class="about-credit-line">Designed and Deployed by <strong>Effath Afifah Anika</strong></div><div class="about-contact-row"><span>Contact &amp; feedback:</span><a id="contact-email" href="mailto:your-email@example.com">your-email@example.com</a><button type="button" id="copy-email" data-action="copy-email" class="text-button">Copy email</button></div></div></article></section>`;
   }
@@ -1783,15 +1841,16 @@
     if (action === "copy-email") copyContactEmail();
     if (action === "install-app") {
       if (!deferredInstallPrompt) { showToast("Install is available from a supported browser's app menu when served over HTTPS or localhost."); return; }
+      hideInstallBanner();
       deferredInstallPrompt.prompt();
       deferredInstallPrompt.userChoice.then((choice) => {
         if (choice.outcome === "accepted") showToast("Study Helper is being installed.");
         deferredInstallPrompt = null;
-        const installButton = $("#install-button");
-        if (installButton) installButton.hidden = true;
+        syncInstallControls();
         render();
       }).catch((error) => { console.error("App installation prompt failed.", error); showToast("Couldn't open the install prompt.", true); });
     }
+    if (action === "dismiss-install") hideInstallBanner(true);
   }
 
   async function copyContactEmail() {
@@ -2390,19 +2449,16 @@
   $("#top-avatar")?.addEventListener("click", () => profileForm(activeProfile()));
   $("#top-theme")?.addEventListener("click", () => { state.dark = !state.dark; saveState(); });
   window.addEventListener("beforeinstallprompt", (event) => {
+    if (isAppInstalled()) return;
     event.preventDefault();
     deferredInstallPrompt = event;
-    const installBtn = $("#install-button");
-    if (installBtn) installBtn.hidden = false;
-    const settingsInstall = $("#settings-install");
-    if (settingsInstall) settingsInstall.hidden = false;
+    syncInstallControls();
+    showInstallBanner();
   });
   window.addEventListener("appinstalled", () => {
     deferredInstallPrompt = null;
-    const installBtn = $("#install-button");
-    if (installBtn) installBtn.hidden = true;
-    const settingsInstall = $("#settings-install");
-    if (settingsInstall) settingsInstall.hidden = true;
+    hideInstallBanner();
+    syncInstallControls();
     showToast("Study Helper has been installed.");
   });
 

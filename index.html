@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <title>Study Helper — Your study space</title>
-  <link rel="stylesheet" href="style.css?v=24">
+  <link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
   <div class="app-shell">
@@ -94,8 +94,17 @@
 
   <div id="print-report-root" hidden aria-hidden="true"></div>
   <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true"><section class="modal-card" id="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"></section></div>
+  <aside class="install-prompt-banner" id="install-prompt-banner" aria-labelledby="install-prompt-title" hidden>
+    <button class="install-prompt-close" type="button" data-action="dismiss-install" aria-label="Close install prompt">×</button>
+    <span class="install-prompt-icon" aria-hidden="true">✦</span>
+    <div class="install-prompt-copy"><strong id="install-prompt-title">Take Study Helper with you</strong><span>Install the app for quick access and offline study.</span></div>
+    <div class="install-prompt-actions">
+      <button class="primary-btn" type="button" data-action="install-app">Install App</button>
+      <button class="secondary-btn" type="button" data-action="dismiss-install">Not now</button>
+    </div>
+  </aside>
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
-  <script src="app.js?v=25"></script></script>
+  <script src="app.js?v=27"></script></script>
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch((error) => console.error("Service worker registration failed.", error)));

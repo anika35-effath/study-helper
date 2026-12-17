@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "kronodeck:data:v2";
+  let STORAGE_KEY = "kronodeck:data:v2";
   const LEGACY_STORAGE_KEY = "studyflow:data:v1";
   const INSTALL_DISMISSED_KEY = "study-helper:install-banner-dismissed";
   const DB_NAME = "studyflow-materials";
@@ -2469,4 +2469,19 @@
   window.setInterval(() => {
     if (!noteRotationPaused && !pinnedNoteId && currentView === "dashboard") switchEmbeddedNote(1);
   }, 15000);
+
+  window.addEventListener("studyhelper:auth-changed", (event) => {
+    const { user } = event.detail || {};
+    STORAGE_KEY = user ? `kronodeck:data:v2:${user.uid}` : "kronodeck:data:v2:guest";
+    state = loadState();
+    if (user) {
+      const prof = activeProfile();
+      if (prof && prof.name === "Student") {
+        prof.name = user.displayName || user.email.split("@")[0];
+        saveState();
+      }
+    }
+    updateShell();
+    render();
+  });
 })();
